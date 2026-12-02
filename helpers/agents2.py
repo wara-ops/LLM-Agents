@@ -120,7 +120,7 @@ class Agent:
 # -------------------------------------------------------------
 # Parse Response
 # -------------------------------------------------------------
-def parse_response(response) -> (str, dict):
+def parse_response(response) -> tuple[str, dict]:
     """
     Parse the LLM response to extract action and action input.
     """
@@ -166,7 +166,6 @@ def parse_response(response) -> (str, dict):
 # -------------------------------------------------------------
 def generate_system_prompt(tools: list | None = None) -> str:
     tools = tools or []
-    tools.append(answer) # The answer tool is always avilable
     
     preamble = sysprompt_preamble()
     tool_info = sysprompt_tools(tools)
@@ -178,7 +177,7 @@ def sysprompt_preamble() -> str:
     return cleandoc("""
         You break down problems into subtasks and solve them one-by-one, potentially using tools.
         You have access to tools defined in the 'Tools' section.
-        ALWAYS use a tool if an appropriate one exists, e.g. if you have access to a calcuator ALWAYS use it to evaluate formulas.
+        ALWAYS use a tool if an appropriate one exists, e.g. if you have access to a calculator ALWAYS use it to evaluate formulas.
 
         """)
 
@@ -270,9 +269,6 @@ def date() -> str:
     """
     Reports the current date and time
 
-    Args:
-        None
-
     Returns:
         str: a string with the date and time in ISO 8601 format
     """
@@ -308,13 +304,13 @@ def web_search(query: str) -> dict:
         query (str): The search query string to be processed by Tavily's search engine.
 
     Returns:
-        dict: A dictionary containing the search result from Tavily. The dicionary contain:
+        dict: A dictionary containing the search result from Tavily. The dictionary contains:
             - url: The URL of the webpage
             - content: A snippet or content preview
 
     """
     API_KEY = os.environ.get('TAVILY_API_KEY', "")
-    if API_KEY == "": return "Error: Tool unavailable (API_KEY missing)"
+    if API_KEY == "": return {'error': 'Tool unavailable (API_KEY missing)'}
 
     client = TavilyClient(api_key=API_KEY)
     # Pick out a single hit

@@ -1,10 +1,11 @@
 import subprocess
+import sys
 
 def execute_script(script: str) -> str:
     """
-    Excecute python code and return the result as a string.
+    Execute python code and return the result as a string.
     You may import any python module, e.g. datetime or pandas
-    If the script produce a figure, write it to a PNG file in the current working directory
+    If the script produces a figure, write it to a PNG file in the current working directory
 
     Args:
         script (str): The python script to evaluate
@@ -22,16 +23,18 @@ def execute_script(script: str) -> str:
         script_file.write(script)
     try:
         result = subprocess.run(
-            ["python", script_filename],
+            [sys.executable, script_filename],
             capture_output=True,
             cwd=work_dir,
             text=True,
             check=True,
         )
         output = result.stdout  
-        # Uncomment next line to get debbuging output
+        # Uncomment next line to get debugging output
         # print("Script output:", output) 
-    except subprocess.CalledProcessError:
-        output = "Error: Script execution failed"
+    except subprocess.CalledProcessError as e:
+        # Return the error output (the traceback): the model needs to see
+        # *why* the script failed in order to fix it
+        output = f"Error: Script execution failed:\n{e.stderr}"
 
     return output
